@@ -7,8 +7,8 @@
     "start": "node server/index.js",
     "server": "node --watch server/index.js",
     "client": "npm --prefix client run dev",
-    "build": "npm --prefix client run build",
-    "install:all": "npm install && npm --prefix client install"
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build",
+    "install:all": "npm install && npm --prefix client install --include=dev"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
