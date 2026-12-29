@@ -38,21 +38,22 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Menyajikan build statis frontend React (Vite) jika folder client/dist ada
+// Menyajikan build statis frontend React (Vite) hanya saat tidak berjalan di Vercel serverless
 const clientDistPath = path.resolve(__dirname, '../client/dist');
-if (fs.existsSync(clientDistPath)) {
-  console.log(`[Static] Menyajikan frontend React dari: ${clientDistPath}`);
-  app.use(express.static(clientDistPath));
+if (!process.env.VERCEL) {
+  if (fs.existsSync(clientDistPath)) {
+    console.log(`[Static] Menyajikan frontend React dari: ${clientDistPath}`);
+    app.use(express.static(clientDistPath));
 
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api/')) {
-      return next();
-    }
-    res.sendFile(path.join(clientDistPath, 'index.html'));
-  });
-} else {
-  app.get('/', (req, res) => {
-    res.send(`
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) {
+        return next();
+      }
+      res.sendFile(path.join(clientDistPath, 'index.html'));
+    });
+  } else {
+    app.get('/', (req, res) => {
+      res.send(`
       <div style="font-family: sans-serif; padding: 40px; text-align: center; color: #4E3629; background: #FBF8F3; min-height: 100vh;">
         <h1 style="color: #B85D3B;">SPK Guru Berprestasi Sekolah Dasar (Metode WP)</h1>
         <p>API Server Backend Node.js sedang berjalan pada port ${PORT}.</p>
@@ -60,7 +61,8 @@ if (fs.existsSync(clientDistPath)) {
         <p><a href="/api/health" style="color: #B85D3B; text-decoration: underline;">Cek Status API Health</a></p>
       </div>
     `);
-  });
+    });
+  }
 }
 
 // Global error handler
@@ -73,13 +75,15 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Jalankan Server
-app.listen(PORT, () => {
-  console.log(`====================================================`);
-  console.log(` SPK Guru Berprestasi SD - Metode Weighted Product  `);
-  console.log(` Server berjalan di : http://localhost:${PORT}        `);
-  console.log(` Lingkungan         : ${process.env.NODE_ENV || 'development'}`);
-  console.log(`====================================================`);
-});
+// Jalankan Server hanya saat di luar lingkungan serverless Vercel
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`====================================================`);
+    console.log(` SPK Guru Berprestasi SD - Metode Weighted Product  `);
+    console.log(` Server berjalan di : http://localhost:${PORT}        `);
+    console.log(` Lingkungan         : ${process.env.NODE_ENV || 'development'}`);
+    console.log(`====================================================`);
+  });
+}
 
 module.exports = app;
